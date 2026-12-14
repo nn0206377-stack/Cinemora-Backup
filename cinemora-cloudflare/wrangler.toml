@@ -1,0 +1,27 @@
+# CINEMORA backend — Cloudflare Worker + D1 + R2
+# Account: nishatzbusiness@gmail.com (Nishat's own Cloudflare account).
+# DO NOT put tokens or the admin key in this file. Deploy with:
+#   python3 ~/workspace/gofind-cloudflare/bin/run-wrangler.py ~/workspace/cinemora-cloudflare deploy
+account_id = "9b8ac8c807465af57401d42dbe280a48"
+name = "cinemora-server"
+main = "worker/worker.js"
+compatibility_date = "2026-11-30"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cinemora-db"
+database_id = "66f5939f-e07e-4b30-8e02-b3ee9f81cf12"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "cinemora-videos"
+
+# Secrets (set with `wrangler secret put <NAME>`, never in this file):
+#   ADMIN_KEY — protects all /api/admin/* write + upload endpoints.
+#               The panel sends it as the X-Admin-Key header.
+
+# Movie Post Scheduler: server-side auto-publish every minute,
+# works with admin offline and zero visitors (free plan included).
+[triggers]
+crons = ["* * * * *"]

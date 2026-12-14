@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CINEMORA dark background; transparent system bars, edge-to-edge
+         like the approved UI. Bar-icon colour follows the web theme at
+         runtime (MainActivity.applySystemBarAppearance). -->
+    <style name="Theme.Cinemora" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#05060f</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

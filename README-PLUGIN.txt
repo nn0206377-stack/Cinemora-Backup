@@ -1,0 +1,1 @@
+CINEMORA v1.1.38 source. App: cinemora-download-site/app/index.html. Backend: cinemora-cloudflare/worker/worker.js. Admin: cinemora-admin-desktop/src/. Secrets excluded. Return full modified zip.

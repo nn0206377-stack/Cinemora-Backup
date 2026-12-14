@@ -1,0 +1,57 @@
+{
+  "author": "NexLink",
+  "build": {
+    "appId": "com.nexlink.cinemora.admin",
+    "asar": true,
+    "copyright": "Copyright \u00a9 2026 NexLink",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/logo.png",
+      "assets/update.jpg",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "CINEMORA Admin"
+    },
+    "productName": "CINEMORA Admin",
+    "win": {
+      "artifactName": "CINEMORA-Admin-Setup-${version}.exe",
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ],
+      "signAndEditExecutable": false
+    }
+  },
+  "description": "CINEMORA Admin \u2014 desktop panel for uploading movies, anime and drama",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "name": "cinemora-admin",
+  "private": true,
+  "scripts": {
+    "dist": "node scripts/gen-key.js && electron-builder --win nsis --x64",
+    "gen-key": "node scripts/gen-key.js",
+    "smoke": "node scripts/smoke-test.js",
+    "start": "electron ."
+  },
+  "version": "1.6.0"
+}

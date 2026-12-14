@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://cinemora-server.talkspace-nishat.workers.dev">
+<title>CINEMORA Admin</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <img id="brand-logo" src="../../assets/logo.png" alt="CINEMORA">
+      <div>
+        <div class="brand-name">CINEMORA</div>
+        <div class="brand-sub">ADMIN PANEL</div>
+      </div>
+    </div>
+    <div class="rainbow-bar"></div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard"><span class="nav-ico">▦</span> Dashboard</button>
+      <button class="nav-item" data-view="library"><span class="nav-ico">🎬</span> Content Library</button>
+      <button class="nav-item" data-view="scheduler"><span class="nav-ico">🕐</span> Scheduler <span id="nav-sched-count" class="nav-count hidden"></span></button>
+      <button class="nav-item" data-view="editor"><span class="nav-ico">⬆</span> Upload</button>
+      <button class="nav-item" data-view="settings"><span class="nav-ico">⚙</span> App Settings</button>
+      <button class="nav-item" data-view="update"><span class="nav-ico">🔔</span> App Update</button>
+    </nav>
+    <button class="btn primary side-upload" id="btn-side-upload">⬆ Upload New Title</button>
+    <p class="muted" style="margin-top:auto;padding-top:24px;font-size:12px;line-height:1.6">Owner only. Connected to your live server — everything you publish here reaches the mobile app.</p>
+    <div class="side-foot">
+      <span id="conn-dot" class="dot"></span><span id="conn-text">Connecting…</span>
+      <div class="muted" style="margin-top:6px">Panel v1.6.0</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="row-between">
+        <h1>Welcome back, <span class="rainbow-text">Nishat</span></h1>
+        <button class="btn big" id="btn-refresh">⟳ Refresh</button>
+      </div>
+      <p class="muted">Your CINEMORA control room — loaded fresh from your server.</p>
+      <h2 class="section-h"><span class="ico">👥</span> APP USERS</h2>
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="panel credit-panel">
+        <h2>User credit</h2>
+        <p class="muted" id="credit-reset-info">Resetting makes every user earn credit again (watch the ad) next time they open the app.</p>
+        <button class="btn danger big credit-reset-btn" id="btn-reset-credit">↺ Reset all users' credit</button>
+      </div>
+      <div class="panel">
+        <h2 class="section-h" style="margin-top:0"><span class="ico">📊</span> BY CATEGORY</h2>
+        <div id="cat-bars"></div>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:18px;font-weight:800">Recently added</h2>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="row-between">
+        <h1>Content Library</h1>
+        <button class="btn primary" id="btn-new-title">+ Upload new title</button>
+      </div>
+      <div class="toolbar">
+        <input id="lib-search" type="search" placeholder="Search titles, genre…">
+        <select id="lib-cat">
+          <option value="">All categories</option><option>Anime</option><option>Movies</option><option>Drama</option>
+        </select>
+        <select id="lib-pub">
+          <option value="">Published + Drafts</option><option value="1">Published only</option><option value="0">Drafts only</option>
+        </select>
+        <select id="lib-sort">
+          <option value="">Sort: Latest first</option>
+          <option value="views">Sort: 👁 Most views</option>
+          <option value="downloads">Sort: Most downloads</option>
+        </select>
+      </div>
+      <div id="lib-grid" class="lib-grid"></div>
+      <div id="lib-empty" class="empty hidden">No titles yet. Click <b>Upload new title</b> to add your first movie, anime or drama.</div>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="view-editor" class="view">
+      <h1 id="editor-title">Upload new title</h1>
+      <p class="muted">Poster, details and video — saved straight to the app. Video files can be any size.</p>
+      <form id="editor-form" autocomplete="off">
+        <div class="editor-grid">
+          <div class="editor-left">
+            <label class="field-label">POSTER — card / search / detail-e dekhabe (tall chobi)</label>
+            <div class="img-picker tall" id="poster-picker">
+              <img id="poster-preview" class="hidden" alt="">
+              <div class="img-picker-hint"><div class="img-ico">🖼</div><b>Choose image</b><span>Tall poster — card-e ei chobi dekhabe</span></div>
+            </div>
+            <label class="field-label">BANNER — Home-er boro top background (wide chobi)</label>
+            <div class="img-picker wide" id="banner-picker">
+              <img id="banner-preview" class="hidden" alt="">
+              <div class="img-picker-hint"><div class="img-ico">🖼</div><b>Choose image</b><span>Wide banner — hero background-e dekhabe, poster alada thakbe</span></div>
+            </div>
+          </div>
+          <div class="editor-right">
+            <div class="autofill-box">
+              <label class="field-label">🔍 AUTO FILL — nam likhe search koro, poster/banner/year/genre/rating/description nijei boshe jabe</label>
+              <div class="autofill-row">
+                <input id="meta-q" type="text" placeholder="e.g. Solo Leveling / Squid Game">
+                <button type="button" class="btn primary big" id="btn-meta-search">Search</button>
+              </div>
+              <p class="muted" id="meta-hint">Anime + Drama auto hobe. Movie-r jonno Settings-e free TMDB key boshao (ekbar-i).</p>
+              <div id="meta-results"></div>
+            </div>
+            <label class="field-label">TITLE *</label>
+            <input id="f-title" type="text" placeholder="e.g. Solo Leveling">
+            <label class="field-label">CATEGORY</label>
+            <div class="segmented" id="f-category">
+              <button type="button" data-cat="Anime">Anime</button>
+              <button type="button" data-cat="Movies">Movies</button>
+              <button type="button" data-cat="Drama">Drama</button>
+            </div>
+            <div class="grid-3">
+              <div><label class="field-label">YEAR</label><input id="f-year" type="number" placeholder="2024"></div>
+              <div><label class="field-label">GENRE</label><input id="f-genre" type="text" placeholder="Action"></div>
+              <div><label class="field-label">RATING / 10</label><input id="f-rating" type="number" step="0.1" min="0" max="10" placeholder="8.6"></div>
+            </div>
+            <label class="field-label">DESCRIPTION</label>
+            <textarea id="f-description" rows="3" placeholder="What is this about? Users read this on the title page."></textarea>
+
+            <div id="movie-video-block">
+              <label class="field-label">MOVIE VIDEO — LANGUAGE VERSIONS</label>
+              <p class="muted"><b>Auto quality:</b> ekta file upload dilei 720p/480p/360p nije nije baniye upload hoye jabe — alada kore dite hobe na. Ek-i movie onek language-e dao: prothome language select koro, tarpor oi language-er video file/link dao. <b>+ Add language version</b> diye Bangla Dub, Hindi Dub, English… sob ek title-ei thakbe.</p>
+              <div id="movie-versions"></div>
+              <button type="button" class="btn primary big" id="btn-add-movie-version" style="margin-top:12px">＋ Add language version</button>
+              <button type="button" class="btn big" id="btn-add-movie-quality" style="margin-top:12px">＋ Add quality version (optional — auto banano hoy)</button>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="toggle-card"><span><b>Published</b><small>Visible in the app</small></span><input type="checkbox" id="f-published" checked><span class="switch"></span></label>
+              <label class="toggle-card"><span><b>Featured</b><small>Big hero banner on Home</small></span><input type="checkbox" id="f-featured"><span class="switch"></span></label>
+              <label class="toggle-card"><span><b>Trending Now</b><small>TRENDING badge + row</small></span><input type="checkbox" id="f-trending"><span class="switch"></span></label>
+              <label class="toggle-card"><span><b>New Episodes</b><small>NEW EP badge + row</small></span><input type="checkbox" id="f-newepisodes"><span class="switch"></span></label>
+              <label class="toggle-card"><span><b>Hot</b><small>HOT badge on poster</small></span><input type="checkbox" id="f-hot"><span class="switch"></span></label>
+              <label class="toggle-card"><span><b>Today Top 10</b><small>TOP 10 badge + row</small></span><input type="checkbox" id="f-top10"><span class="switch"></span></label>
+            </div>
+            <div class="schedule-box">
+              <label class="field-label" style="margin-top:0">🕐 SCHEDULE PUBLISH (OPTIONAL)</label>
+              <p class="muted">Date + time dile title-ta app-e lukano thakbe, oi somoy (Bangladesh / Dhaka time) hole nije nije publish hoye jabe. Khali rakhle ekhoni publish/draft hobe. Agami 30 diner moddhe somoy dao.</p>
+              <div class="schedule-row">
+                <input id="f-scheduled-at" type="datetime-local" step="60">
+                <button type="button" class="btn" id="btn-clear-schedule">Clear</button>
+              </div>
+              <p class="muted" id="f-scheduled-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="episodes-block" class="panel">
+          <div class="row-between">
+            <h2>📺 Seasons &amp; Episodes <span class="muted" id="ep-count">(0)</span></h2>
+          </div>
+          <!-- Prominent Seasons control: how many seasons, at a glance -->
+          <div id="seasons-control" class="seasons-control">
+            <div class="seasons-control-top">
+              <div>
+                <div class="seasons-label">🎬 HOW MANY SEASONS?</div>
+                <div class="seasons-hint">Tap <b>+ Add Season</b> for Season 2, Season 3… — each season gets its own episodes below.</div>
+              </div>
+              <span id="seasons-count" class="seasons-count">1 season</span>
+            </div>
+            <div class="seasons-row">
+              <div id="season-chips" class="season-chips"></div>
+              <button type="button" class="btn primary big" id="btn-add-season">+ Add Season 2</button>
+            </div>
+          </div>
+          <div id="episode-list"></div>
+          <div id="episodes-empty" class="empty">No episodes yet. Click <b>+ Add Season</b> above to start Season 1, then add each episode with its video file or link.</div>
+        </div>
+
+        <div id="upload-progress" class="hidden">
+          <div class="progress-label" id="progress-label">Uploading…</div>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+        </div>
+
+        <div class="editor-actions">
+          <button type="button" class="btn ghost" id="btn-cancel-editor">Cancel</button>
+          <button type="submit" class="btn primary big" id="btn-save-title">⬆ Upload title</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SCHEDULER -->
+    <section id="view-scheduler" class="view">
+      <div class="row-between">
+        <h1>🕐 Scheduler</h1>
+        <button class="btn big" id="btn-sched-refresh">⟳ Refresh</button>
+      </div>
+      <p class="muted">Title schedule kore rakho — somoy hole (Bangladesh / Dhaka time) nije nije app-e publish hoye jabe. Scheduled title somoy na asha porjonto app-e dekhabe na.</p>
+
+      <div class="sched-chips" id="sched-chips" role="group" aria-label="Filter by schedule status"></div>
+      <div id="sched-error" class="sched-error hidden"></div>
+      <div id="sched-list" class="sched-list"></div>
+      <div id="sched-empty" class="empty hidden">Ei status-e kichu nai. Upload form-e <b>Schedule publish</b> somoy dao, ba niche bulk import / draft schedule koro.</div>
+
+      <div class="panel" style="margin-top:22px">
+        <h2>📦 Bulk import — onek title ekbare schedule</h2>
+        <p class="muted">JSON ba CSV paste koro, ba file select koro. CSV header: <code>title,category,year,genre,rating,description,videoUrl,scheduledAt</code> — category: Anime / Movies / Drama. <code>scheduledAt</code> na dile niche-r somoy bosbe; stagger dile prottekta title oi poriman somoy por por publish hobe.</p>
+        <label class="field-label">JSON / CSV DATA</label>
+        <textarea id="bulk-text" rows="7" placeholder='[{"title":"Solo Leveling","category":"Anime","year":2024,"genre":"Action","rating":8.6,"description":"...","videoUrl":"https://...","scheduledAt":"2026-12-20T20:00:00+06:00"}]'></textarea>
+        <div class="schedule-row" style="margin-top:10px">
+          <button type="button" class="btn" id="btn-bulk-file">📁 JSON / CSV file select koro</button>
+          <span class="file-info" id="bulk-file-info"></span>
+          <button type="button" class="btn ghost" id="btn-bulk-example">Example bosao</button>
+        </div>
+        <div class="grid-3" style="margin-top:6px">
+          <div><label class="field-label">FIRST PUBLISH (DHAKA TIME)</label><input id="bulk-start" type="datetime-local" step="60"></div>
+          <div><label class="field-label">STAGGER — PROTTEKTA KOTO POR POR</label><input id="bulk-stagger" type="number" min="0" step="1" value="1"></div>
+          <div><label class="field-label">STAGGER UNIT</label>
+            <select id="bulk-stagger-unit"><option value="hours">Hours (ghonta)</option><option value="days">Days (din)</option></select></div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="bulk-override"> Sob row-te ei somoy + stagger bosao (row-er nijer scheduledAt bad diye)</label>
+        <div class="editor-actions left">
+          <button type="button" class="btn primary big" id="btn-bulk-import">⬆ Bulk import + schedule</button>
+        </div>
+        <div id="bulk-result" class="bulk-result hidden"></div>
+      </div>
+
+      <div class="panel">
+        <h2>📝 Draft theke schedule koro</h2>
+        <p class="muted">Age theke upload kora draft title select koro, somoy dao — stagger dile ekta ekta kore por por publish hobe.</p>
+        <div id="draft-list" class="draft-list"></div>
+        <div class="grid-3" style="margin-top:6px">
+          <div><label class="field-label">FIRST PUBLISH (DHAKA TIME)</label><input id="draft-start" type="datetime-local" step="60"></div>
+          <div><label class="field-label">STAGGER — PROTTEKTA KOTO POR POR</label><input id="draft-stagger" type="number" min="0" step="1" value="1"></div>
+          <div><label class="field-label">STAGGER UNIT</label>
+            <select id="draft-stagger-unit"><option value="hours">Hours (ghonta)</option><option value="days">Days (din)</option></select></div>
+        </div>
+        <div class="editor-actions left">
+          <button type="button" class="btn primary big" id="btn-draft-schedule">🕐 Selected draft schedule koro</button>
+          <span class="muted" id="draft-selected-info"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <h1>Settings</h1>
+      <p class="muted">App name and logo shown in the CINEMORA app. Changes apply for all users.</p>
+      <div class="panel narrow">
+        <label class="field-label">APP NAME</label>
+        <input id="s-appname" type="text" placeholder="CINEMORA">
+        <label class="field-label">APP LOGO</label>
+        <div class="logo-row">
+          <img id="s-logo-preview" src="../../assets/logo.png" alt="logo">
+          <button class="btn" id="s-logo-btn">📁 Choose logo image</button>
+          <span class="file-info" id="s-logo-info"></span>
+        </div>
+        <div class="preview-header">
+          <img id="s-preview-logo" src="../../assets/logo.png" alt="">
+          <span id="s-preview-name">CINEMORA</span>
+        </div>
+        <button class="btn primary big" id="btn-save-settings">Save settings</button>
+        <label class="field-label" style="margin-top:22px">TMDB API KEY (movie auto-fill-er jonno, free)</label>
+        <p class="muted" id="tmdb-state">themoviedb.org-e free account khule Settings → API theke key copy kore ekhane boshao. Key server-e thakbe, app-e jabe na.</p>
+        <input id="s-tmdb" type="password" placeholder="TMDB API key paste koro">
+        <button class="btn primary big" id="btn-save-tmdb" style="margin-top:10px">Save TMDB key</button>
+      </div>
+    </section>
+
+    <!-- UPDATE -->
+    <section id="view-update" class="view">
+      <h1>App Update</h1>
+      <p class="muted">Publish a forced update: users opening the app see this warning first and cannot continue until they update.</p>
+      <div class="update-grid">
+        <div class="panel">
+          <div id="update-state" class="update-state"></div>
+          <label class="field-label">NEW VERSION</label>
+          <input id="u-version" type="text" placeholder="e.g. 1.1.0">
+          <label class="field-label">WHAT'S NEW</label>
+          <textarea id="u-whatsnew" rows="3" placeholder="What's new in this version?"></textarea>
+          <label class="field-label">DOWNLOAD LINK (APK)</label>
+          <input id="u-link" type="url" placeholder="https://…">
+          <label class="field-label">WARNING POSTER IMAGE</label>
+          <div class="logo-row">
+            <img id="u-poster-preview" src="../../assets/update.jpg" alt="poster">
+            <button class="btn" id="u-poster-btn">📁 Choose poster image</button>
+            <span class="file-info" id="u-poster-info">Default poster</span>
+          </div>
+          <div class="editor-actions left">
+            <button class="btn primary big" id="btn-publish-update">Publish update</button>
+            <button class="btn danger hidden" id="btn-unpublish-update">Turn warning off</button>
+          </div>
+        </div>
+        <div class="phone-preview-wrap">
+          <div class="phone">
+            <div class="phone-card" id="phone-card">
+              <button class="phone-x" id="phone-x" title="Close">✕</button>
+              <img id="phone-poster" src="../../assets/update.jpg" alt="">
+              <div class="phone-body">
+                <div class="phone-brand"><img src="../../assets/logo.png" alt=""><span id="phone-appname">CINEMORA</span></div>
+                <h3>New update available</h3>
+                <p id="phone-whatsnew">A new version is ready. Please update to continue watching.</p>
+                <button class="btn primary big phone-update-btn">Update Now</button>
+              </div>
+            </div>
+          </div>
+          <p class="muted center">Preview — try tapping the ✕</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-backdrop" class="hidden">
+  <div class="modal">
+    <h3 id="modal-title">Are you sure?</h3>
+    <p id="modal-text" class="muted"></p>
+    <div class="editor-actions">
+      <button class="btn ghost" id="modal-cancel">Cancel</button>
+      <button class="btn danger" id="modal-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+<input type="file" id="hidden-file" class="hidden">
+<script src="app.js"></script>
+</body>
+</html>

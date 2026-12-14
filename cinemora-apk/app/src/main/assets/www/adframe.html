@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=300,initial-scale=1">
+<title>Advertisement</title>
+<style>html,body{margin:0;padding:0;width:300px;height:250px;overflow:hidden;background:transparent}body{display:flex;align-items:center;justify-content:center}iframe,img{max-width:300px;max-height:250px}</style>
+</head>
+<body>
+<script>
+/* Real hosted ad page on the approved domain cinemora-app.pages.dev.
+   Adsterra units run here (not in a srcdoc iframe, which has no real
+   URL/referrer) so the network can see the approved website.
+   ?t=native -> Native Banner unit, ?t=banner -> Banner 300x250. */
+(function(){
+  var t=(new URLSearchParams(location.search).get("t")||"native");
+  if(t==="banner"){
+    window.atOptions={'key':'eb83b4e9098b451359837572612f2bc5','format':'iframe','height':250,'width':300,'params':{}};
+    var s=document.createElement("script");
+    s.setAttribute("data-cfasync","false");
+    s.src="https://bancadeltempoidea.org/22/eb83b4e9098b451359837572612f2bc5";
+    document.body.appendChild(s);
+  }else{
+    var s=document.createElement("script");
+    s.async=true;
+    s.setAttribute("fetchpriority","high");
+    s.setAttribute("data-cfasync","false");
+    s.src="https://bancadeltempoidea.org/21/ac0757041845a8eefdc20d8dd487895d";
+    document.body.appendChild(s);
+    var d=document.createElement("div");
+    d.id="container-ac0757041845a8eefdc20d8dd487895d";
+    document.body.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
